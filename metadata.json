@@ -1,0 +1,6 @@
+{
+  "name": "AgriMart",
+  "description": "An ultra-premium Agricultural E-commerce platform connecting farmers directly to buyers with high-quality supplies and fresh organic produce.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
