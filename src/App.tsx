@@ -21,7 +21,7 @@ import { AccountDashboardScreen } from './components/AccountDashboardScreen';
 import { AlertCircle, CheckCircle, Info, Landmark, Sprout, ArrowRightLeft } from 'lucide-react';
 
 function NavigationRouter() {
-  const { currentView, setView, toast, clearToast, userSession } = useApp();
+  const { currentView, setView, toast, clearToast, userSession, selectedProductId, products } = useApp();
   const [showSplash, setShowSplash] = useState(true);
   const [quickViewProductId, setQuickViewProductId] = useState<string | null>(null);
 
@@ -29,6 +29,80 @@ function NavigationRouter() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentView]);
+
+  // Dynamic SEO Title and Meta Description Update on Route Change
+  useEffect(() => {
+    let title = 'AgriMart | Premium High-Yield Agriculture Inputs & Direct Trade';
+    let description = 'Shop certified premium seeds, organic NPK fertilizers, botanical pesticides, smart irrigation timers, and heavy tractors directly from growers on AgriMart.';
+
+    switch (currentView) {
+      case 'home':
+        title = 'AgriMart | Premium High-Yield Agriculture Inputs & Direct Trade';
+        description = 'Shop certified premium seeds, organic fertilizers, pesticides, smart irrigation tech, and heavy machinery directly from farmers and trusted partners at AgriMart.';
+        break;
+      case 'catalog':
+        title = 'Shop Agricultural Supplies & Machinery | AgriMart Marketplace';
+        description = 'Browse and shop high-yield Bt cotton seeds, chelated NPK organic fertilizers, eco-safe botanical pesticides, smart solenoids, and walk-behind tillers.';
+        break;
+      case 'product-details':
+        if (selectedProductId) {
+          const product = products.find(p => p.id === selectedProductId);
+          if (product) {
+            title = `${product.name} | AgriMart Premium Supplies`;
+            description = `Buy ${product.name} on AgriMart. ${product.description.slice(0, 150)}... - 100% certified quality, direct from farmer/grower.`;
+          }
+        }
+        break;
+      case 'cart-checkout':
+        title = 'Secure Checkout & Agri-Cart | AgriMart';
+        description = 'Review your agricultural supplies and complete your secure payment. Direct bank settlements and 0% agent commission cuts.';
+        break;
+      case 'auth':
+        title = 'Sign In / Join AgriMart Cooperative';
+        description = 'Log in or sign up to your AgriMart account. Access personalized order history, track deliveries, and manage listings for organic crops.';
+        break;
+      case 'about':
+        title = 'About Our Sacred Soil Mission | AgriMart';
+        description = 'Learn how AgriMart empowers rural farmers and self-help cooperatives through direct trade, eliminating middlemen cuts since 2026.';
+        break;
+      case 'contact':
+        title = 'Contact Our Agronomy Support Team | AgriMart';
+        description = 'Get in touch with AgriMart specialists for certified seed standards, direct payment queries, or personalized agronomy guidance.';
+        break;
+      case 'success':
+        title = 'Order Placed Successfully | AgriMart';
+        description = 'Thank you for your order! Your quality agricultural supplies are processed for dispatch with flatbed delivery setup.';
+        break;
+      case 'orders':
+        title = 'Farmer Dashboard & Orders | AgriMart';
+        description = 'Manage your cooperative shipments, review past invoices, and track live logistics delivery on AgriMart.';
+        break;
+    }
+
+    // Set Document Title
+    document.title = title;
+
+    // Set Meta Description
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', description);
+    } else {
+      metaDescription = document.createElement('meta');
+      metaDescription.setAttribute('name', 'description');
+      metaDescription.setAttribute('content', description);
+      document.head.appendChild(metaDescription);
+    }
+
+    // Update Open Graph tags for rich links
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title);
+    const ogDescription = document.querySelector('meta[property="og:description"]');
+    if (ogDescription) ogDescription.setAttribute('content', description);
+    const twitterTitle = document.querySelector('meta[property="twitter:title"]');
+    if (twitterTitle) twitterTitle.setAttribute('content', title);
+    const twitterDescription = document.querySelector('meta[property="twitter:description"]');
+    if (twitterDescription) twitterDescription.setAttribute('content', description);
+  }, [currentView, selectedProductId, products]);
 
   if (showSplash) {
     return <SplashScreen onComplete={() => setShowSplash(false)} />;
